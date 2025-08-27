@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="theme-color" content="#0f172a"/>
+  <title>5‑Hour Weather Forecast</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="boot" style="position:fixed;left:8px;bottom:8px;background:#e2e8f0;color:#111827;padding:6px 8px;border-radius:8px;font:12px system-ui;z-index:9999">
+    HTML loaded (v5.3c). If this is the only thing you see, CSS or JS didn’t run yet.
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <h1>5‑Hour Weather Forecast <span style="font-weight:600;font-size:12px;color:#64748b">v5.3c</span></h1>
+        <button id="btn-geoloc" class="btn" title="Use my current location">Use my location</button>
+      </div>
+      <form id="search-form" class="search">
+        <input id="search-input" class="input" placeholder="Search a place (e.g., Dubai, London)" />
+        <button class="btn" style="position:absolute;right:4px;top:4px">Search</button>
+        <div id="search-dd" class="dropdown" style="display:none"></div>
+      </form>
+    </div>
+
+    <div id="geo-help" class="warn" style="display:none"></div>
+
+    <div class="row" style="margin-top:16px">
+      <div class="card">
+        <div class="mapWrap">
+          <div id="map" style="position:absolute;inset:0"></div>
+          <div class="leaflet-hint">Tip: click the map to pick a location</div>
+        </div>
+        <div class="pad">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div>
+              <div class="small">Location</div>
+              <div id="loc-title" style="font-weight:700;font-size:18px">—</div>
+            </div>
+            <button id="btn-refresh" class="btn" disabled>Refresh</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+            <label class="small"><input type="checkbox" id="chk-auto"> Auto fetch on map click (optional)</label>
+            <div id="sel-coords" class="small"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card pad">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="font-weight:700">Next 5 Hours (includes current hour)</div>
+          <div id="loading" class="small" style="display:none">Loading…</div>
+        </div>
+        <div id="error" class="err" style="display:none"></div>
+        <div id="hint" class="small" style="margin:6px 0">Pick a spot on the map or search for a place, then press <b>Refresh</b> to load the forecast.</div>
+        <div style="overflow:auto">
+          <table class="table" id="tbl"></table>
+        </div>
+        <div class="chart"><canvas id="chart" width="600" height="220"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card pad" style="margin-top:16px">
+      <div class="small" style="font-weight:700;margin-bottom:6px">Manual location (fallback)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+        <div><div class="label">Latitude</div><input id="lat-in" class="input" style="width:140px" placeholder="25.2048"></div>
+        <div><div class="label">Longitude</div><input id="lon-in" class="input" style="width:140px" placeholder="55.2708"></div>
+        <button id="btn-set" class="btn">Set location</button>
+        <button id="btn-refresh-2" class="btn" style="background:#0369a1">Refresh</button>
+      </div>
+      <div id="map-problem" class="warn" style="display:none;margin-top:8px">Map library couldn’t load (network blocked or offline). You can still set coordinates above and press <b>Refresh</b>.</div>
+    </div>
+
+    <footer>Data: Open‑Meteo • Map: © OpenStreetMap contributors (CARTO EN → MapTiler EN → OSM). <span style="color:#64748b">Build v5.3c</span></footer>
+  </div>
+
+  <script>
+    const bootEl = document.getElementById('boot');
+    if (bootEl) bootEl.textContent = "HTML + JS running (v5.3c).";
+    window.addEventListener('error', function(e){ if(bootEl){ bootEl.textContent = "Runtime error: " + (e && e.message ? e.message : e); } });
+  </script>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(e){}); });
+    }
+  </script>
+</body>
+</html>
